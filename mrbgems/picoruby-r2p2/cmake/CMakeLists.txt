@@ -222,6 +222,16 @@ if(R2P2_USB_MIDI)
   )
 endif()
 
+# Add a USB microphone to the composite device (include/tusb_config.h,
+# ports/rp2040/usb_descriptors.c, ports/rp2040/usb_audio_mic.c).
+# Set by `R2P2_USB_MIC=1 rake r2p2:...`.
+option(R2P2_USB_MIC "Also be a USB microphone" OFF)
+if(R2P2_USB_MIC)
+  target_compile_definitions(${PROJECT_NAME} PRIVATE
+    R2P2_USB_MIC=1
+  )
+endif()
+
 target_link_libraries(${PROJECT_NAME} PRIVATE
   pico_stdlib
   pico_stdio

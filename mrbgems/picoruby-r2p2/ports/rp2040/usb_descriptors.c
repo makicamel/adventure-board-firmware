@@ -51,9 +51,20 @@
   #define USB_PID         0x401F
 #endif
 
+#if CFG_TUD_AUDIO
+  // R2P2_USB_MIC. Another set of interfaces again, so another PID.
+  #undef  USB_PID
+  #define USB_PID         (CFG_TUD_MIDI ? 0x403F : 0x402F)
+#endif
+
 #define USB_VID   0x16c0
+#if CFG_TUD_AUDIO
+// The microphone is USB Audio Class 2.0, which a host looks for on a 2.0 device
+#define USB_BCD   0x0200
+#else
 //#define USB_BCD   0x0200
 #define USB_BCD   0x0110
+#endif
 
 //--------------------------------------------------------------------+
 // Device Descriptors
@@ -108,6 +119,10 @@ enum
 #if CFG_TUD_MIDI
   ITF_NUM_MIDI,             // Audio Control
   ITF_NUM_MIDI_STREAMING,
+#endif
+#if CFG_TUD_AUDIO
+  ITF_NUM_AUDIO_CONTROL,
+  ITF_NUM_AUDIO_STREAMING,
 #endif
   ITF_NUM_TOTAL
 };
@@ -204,8 +219,12 @@ enum
     TUSB_CLASS_AUDIO, AUDIO_SUBCLASS_CONTROL, AUDIO_FUNC_PROTOCOL_CODE_UNDEF, 0
 #endif
 
+// R2P2_USB_MIC. After the MIDI endpoints, whether or not they are there.
+#define EPNUM_AUDIO_MIC       0x8B
+
 #define CONFIG_TOTAL_LEN    (TUD_CONFIG_DESC_LEN + CFG_TUD_CDC * TUD_CDC_DESC_LEN + CFG_TUD_HID * TUD_HID_DESC_LEN + \
-                             CFG_TUD_MIDI * (TUD_MIDI_IAD_LEN + TUD_MIDI_DESC_LEN))
+                             CFG_TUD_MIDI * (TUD_MIDI_IAD_LEN + TUD_MIDI_DESC_LEN) + \
+                             CFG_TUD_AUDIO * TUD_AUDIO_MIC_ONE_CH_DESC_LEN)
 
 // HID Report Descriptor for Keyboard
 uint8_t const desc_hid_keyboard_report[] =
@@ -266,6 +285,11 @@ uint8_t const desc_fs_configuration[] =
   // USB MIDI (R2P2_USB_MIDI): Interface number, string index, EP Out & EP In address, EP size
   TUD_MIDI_IAD(ITF_NUM_MIDI),
   TUD_MIDI_DESCRIPTOR(ITF_NUM_MIDI, 10, EPNUM_MIDI_OUT, EPNUM_MIDI_IN, 64),
+#endif
+
+#if CFG_TUD_AUDIO
+  // USB microphone (R2P2_USB_MIC): Interface number, string index, bytes per sample, bits per sample, EP In address, EP size
+  TUD_AUDIO_MIC_ONE_CH_DESCRIPTOR(ITF_NUM_AUDIO_CONTROL, 0, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX * 8, EPNUM_AUDIO_MIC, CFG_TUD_AUDIO_EP_SZ_IN),
 #endif
 };
 

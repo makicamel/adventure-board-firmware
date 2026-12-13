@@ -1,4 +1,4 @@
-MRuby::CrossBuild.new("r2p2-picoruby-pico2#{ENV['R2P2_USB_MIDI'] ? '-midi' : ''}#{ENV['PICORB_DEBUG'] ? '-debug' : ''}") do |conf|
+MRuby::CrossBuild.new("r2p2-picoruby-pico2#{ENV['R2P2_USB_MIDI'] ? '-midi' : ''}#{ENV['R2P2_USB_MIC'] ? '-mic' : ''}#{ENV['PICORB_DEBUG'] ? '-debug' : ''}") do |conf|
 
   ###############################################################
   # You need following tools:
@@ -61,6 +61,9 @@ MRuby::CrossBuild.new("r2p2-picoruby-pico2#{ENV['R2P2_USB_MIDI'] ? '-midi' : ''}
   conf.gem core: 'picoruby-usb-cdc-midi'
   conf.gem core: 'picoruby-shinonome'
   conf.gem core: 'picoruby-ssd1306'     # I2C OLED (SSD1306 / SSD1315) on the breadboard or GROVE
+
+  # The USB microphone build (R2P2_USB_MIC=1) also sends keys: USB::HID.
+  conf.gem core: 'picoruby-usb-hid' if ENV['R2P2_USB_MIC']
 
   # The USB MIDI build (R2P2_USB_MIDI=1): the board is also a class-compliant
   # USB MIDI device. tasks/picoruby/r2p2.rake puts it in build directories of

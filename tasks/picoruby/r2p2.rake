@@ -76,8 +76,18 @@ def r2p2_usb_midi?
   ENV.key?("R2P2_USB_MIDI")
 end
 
+# R2P2_USB_MIC builds the variant that is also a USB microphone and can send
+# keys (picoruby-usb-hid). Like R2P2_USB_MIDI it gets build directories of its own.
+def r2p2_usb_mic?
+  ENV.key?("R2P2_USB_MIC")
+end
+
 def r2p2_variant
-  r2p2_usb_midi? ? "-midi" : ""
+  "#{r2p2_usb_midi? ? '-midi' : ''}#{r2p2_usb_mic? ? '-mic' : ''}"
+end
+
+def r2p2_def_usb_mic
+  "-D R2P2_USB_MIC=#{r2p2_usb_mic? ? 'ON' : 'OFF'}"
 end
 
 def r2p2_def_usb_midi
@@ -166,7 +176,8 @@ namespace :r2p2 do
                 #{r2p2_def_psg_pwm_dma} \
                 #{r2p2_def_no_shared_alloc} \
                 #{r2p2_def_console_uart} \
-                #{r2p2_def_usb_midi}
+                #{r2p2_def_usb_midi} \
+                #{r2p2_def_usb_mic}
               DEFS
               sh "cmake -S #{R2P2_GEM_DIR}/cmake -B #{dir} #{defs}"
               sh "cmake --build #{dir}"

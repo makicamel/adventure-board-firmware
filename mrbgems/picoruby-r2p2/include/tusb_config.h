@@ -125,6 +125,24 @@
 #endif
 #define CFG_TUD_VENDOR           0
 
+// R2P2_USB_MIC: also a USB microphone (cmake -D R2P2_USB_MIC=ON; the sound
+// comes from ports/rp2040/usb_audio_mic.c). UAC2, mono, 16 bit, 16 kHz.
+#if defined(R2P2_USB_MIC)
+#define CFG_TUD_AUDIO            1
+#define CFG_TUD_AUDIO_FUNC_1_SAMPLE_RATE            16000
+#define CFG_TUD_AUDIO_FUNC_1_DESC_LEN               TUD_AUDIO_MIC_ONE_CH_DESC_LEN
+#define CFG_TUD_AUDIO_FUNC_1_N_AS_INT               1
+#define CFG_TUD_AUDIO_FUNC_1_CTRL_BUF_SZ            64
+#define CFG_TUD_AUDIO_ENABLE_EP_IN                  1
+#define CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX  2
+#define CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX          1
+#define CFG_TUD_AUDIO_EP_SZ_IN                      TUD_AUDIO_EP_SIZE(CFG_TUD_AUDIO_FUNC_1_SAMPLE_RATE, CFG_TUD_AUDIO_FUNC_1_N_BYTES_PER_SAMPLE_TX, CFG_TUD_AUDIO_FUNC_1_N_CHANNELS_TX)
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SZ_MAX           CFG_TUD_AUDIO_EP_SZ_IN
+#define CFG_TUD_AUDIO_FUNC_1_EP_IN_SW_BUF_SZ        CFG_TUD_AUDIO_EP_SZ_IN
+#else
+#define CFG_TUD_AUDIO            0
+#endif
+
 // CDC FIFO size of TX and RX
 #define CFG_TUD_CDC_RX_BUFSIZE    512
 #define CFG_TUD_CDC_TX_BUFSIZE    512
